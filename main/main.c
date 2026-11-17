@@ -10,7 +10,6 @@
 #include "move.h"
 #include "esp_log.h"
 #include "path_follow.h"
-#include "driver/pulse_cnt.h"
 
 #define TAGM "main"
 
@@ -21,9 +20,11 @@ void app_main(void)
     //print_path(NULL, 0);
 
     uint8_t ri, ci, re, ce;
-    int16_t *path = NULL, len = 0;
+    int16_t len = 0;
 
     apply_inflation(CONFIG_INFLATION_DEPTH);
+    // set_init_num(ci, ri);
+    // set_end_num(ce, re);
 
     /*printf("\n\n\n");
     for (int16_t i = MAP_SIZE - 1; i >= 0; --i)
@@ -50,30 +51,7 @@ void app_main(void)
     stepper_driver_dump_register_pwmconf(driver_L_handle);
     stepper_driver_dump_register_chopconf(driver_L_handle);
 
-    pcnt_unit_config_t rmt_pcnt_cfg = {
-        .low_limit = SHRT_MIN,
-        .high_limit = SHRT_MAX
-    };
-    pcnt_unit_handle_t pcnt_uint = NULL;
-    ESP_ERROR_CHECK(pcnt_new_unit(&rmt_pcnt_cfg, &pcnt_uint));
-
-    pcnt_glitch_filter_config_t filter_config = {
-        .max_glitch_ns = 1000,
-    };
-    ESP_ERROR_CHECK(pcnt_unit_set_glitch_filter(pcnt_uint, &filter_config));
-
-    pcnt_chan_config_t rmt_pcnt_chan_cfg = {
-        .edge_gpio_num = GPIO_NUM_3
-    };
-    pcnt_channel_handle_t pcnt_chan_rmt;
-    ESP_ERROR_CHECK(pcnt_new_channel(pcnt_uint, &rmt_pcnt_chan_cfg, &pcnt_chan_rmt));
-
-    ESP_ERROR_CHECK(pcnt_channel_set_edge_action(pcnt_chan_rmt, PCNT_CHANNEL_EDGE_ACTION_INCREASE, PCNT_CHANNEL_EDGE_ACTION_HOLD));
-
-    ESP_LOGI(TAGM, "enable pcnt unit");
-    ESP_ERROR_CHECK(pcnt_unit_enable(pcnt_uint));
-    ESP_LOGI(TAGM, "clear pcnt unit");
-    ESP_ERROR_CHECK(pcnt_unit_clear_count(pcnt_uint));
+    set_up_pcnt();
 
     int16_t pcnt_count = 0;
 
@@ -107,12 +85,12 @@ void app_main(void)
                     //tmc2208_move_steps(driver_L_handle, &motor_cfg, 4400, true, true);
                     //tmc2208_move_steps(driver_L_handle, &motor_cfg, -4400, true, true);
                     //tmc2208_move_sync(&motor_cfg, 4400, -4400, true, true);
-                    ESP_ERROR_CHECK(pcnt_unit_start(pcnt_uint));
+                    ESP_ERROR_CHECK(pcnt_unit_start(pcnt_unit));
                     translate_mm(100*M_PI, 100*M_PI, false, false);
-                    ESP_ERROR_CHECK(pcnt_unit_stop(pcnt_uint));
-                    ESP_ERROR_CHECK(pcnt_unit_get_count(pcnt_uint, (int *) &pcnt_count));
+                    ESP_ERROR_CHECK(pcnt_unit_stop(pcnt_unit));
+                    ESP_ERROR_CHECK(pcnt_unit_get_count(pcnt_unit, (int *) &pcnt_count));
                     ESP_LOGI(TAGM, "pcnt count: %d", pcnt_count);
-                    ESP_ERROR_CHECK(pcnt_unit_clear_count(pcnt_uint));
+                    ESP_ERROR_CHECK(pcnt_unit_clear_count(pcnt_unit));
                     //rotate_deg(-90, false, false);
                     //ESP_LOGI(TAG, "MSCNT: %ld", stepper_driver_read_register_mscntd(driver_L_handle));
                     //tmc2208_uniform_sync_move(&motor_cfg, 4400, 4400);
