@@ -6,6 +6,10 @@
 #define DIRECT_LENGTH_MM 500
 #define DIAG_LENTH_MM 707
 
+volatile move_t current_move;
+volatile int16_t current_node;
+TaskHandle_t follow_path_handle = NULL;
+
 typedef enum direction {
   NORTH =  40,
   SOUTH = -40,
@@ -67,4 +71,20 @@ static esp_err_t move_decode(int16_t current_node, int16_t next_node) {
     translate_mm(current_move.move_length, current_move.move_length, false, false);    
 
   return ESP_OK;
+}
+
+void follow_path_task(void *pvParams) {
+
+  
+
+  for (; ; ) {
+
+  }
+
+}
+
+esp_err_t create_follow_path_task(void) {
+
+
+
 }

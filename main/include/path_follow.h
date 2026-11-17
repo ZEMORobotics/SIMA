@@ -11,6 +11,9 @@ typedef struct move_s
 } move_t;
 
 extern volatile move_t current_move;
+extern volatile int16_t current_node;
+extern TaskHandle_t follow_path_handle;
 
+esp_err_t create_follow_path_task(void);
 
 #endif // PATH_FOLLOW_H

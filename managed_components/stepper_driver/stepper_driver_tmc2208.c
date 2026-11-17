@@ -39,7 +39,7 @@ esp_err_t tmc2208_init(stepper_driver_t *handle)
 
     if (tmc2208->driver_config.step_pin != GPIO_NUM_NC) {
         gpio_reset_pin(tmc2208->driver_config.step_pin);
-        gpio_set_direction(tmc2208->driver_config.step_pin, GPIO_MODE_OUTPUT);
+        gpio_set_direction(tmc2208->driver_config.step_pin, GPIO_MODE_INPUT_OUTPUT);
     }
 
     if (tmc2208->driver_config.step_pin != GPIO_NUM_NC) {
