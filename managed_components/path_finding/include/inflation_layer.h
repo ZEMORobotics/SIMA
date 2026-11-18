@@ -26,4 +26,9 @@ int8_t is_inflated(int16_t node_number);
  */
 void apply_inflation(int8_t inf_depth);
 
+/**
+ * @brief Reset inflation map
+ */
+void inf_reset(void);
+
 #endif // INFLATION_LAYER_H

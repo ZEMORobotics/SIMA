@@ -8,8 +8,8 @@
 
 #define TASK_STACK_DEPTH 2048
 
-#define DIRECT_LENGTH_MM 500
-#define DIAG_LENTH_MM 707
+#define DIRECT_LENGTH_MM 50.0
+#define DIAG_LENTH_MM 70.711
 
 typedef enum direction {
   NORTH =  40,
@@ -119,11 +119,11 @@ void follow_path_task(void *pvParams) {
   for (; ; ) {
 
     for (--path_len; path_len > 0; --path_len) {
+      current_node = path[path_len - 1];
       pcnt_unit_start(pcnt_unit);
       move_decode(path[path_len], path[path_len - 1]);
-      pcnt_unit_start(pcnt_unit);
+      pcnt_unit_stop(pcnt_unit);
       pcnt_unit_clear_count(pcnt_unit);
-      current_node = path[path_len - 1];
     }
 
     free(path);
@@ -146,7 +146,7 @@ esp_err_t create_follow_path_task(void) {
                               follow_path_task,
                               "follow_path_task",
                               TASK_STACK_DEPTH,
-                              (void *) path_len,
+                              (void *) path_len,  // Ovo mozda bude problem, nadam se da prolazi
                               2,
                               &follow_path_handle
                               );

@@ -1,4 +1,5 @@
 #include "inflation_layer.h"
+#include "map.h"
 #include "path_finder.h"
 
 static int8_t inf_map[INF_MAP_SIZE] = {0};
@@ -43,6 +44,16 @@ void apply_inflation(int8_t inf_depth) {
     }
 
     ++step;
+  }
+}
+/********************************************************************************/
+
+/********************************************************************************/
+void inf_reset(void) {
+  for (int16_t i = INF_MAP_SIZE-1; i >= 0; --i) {
+    if (pmap[i].element == ROBOT)
+      pmap[i].element = FREE;
+    inf_map[i] = 0;
   }
 }
 /********************************************************************************/

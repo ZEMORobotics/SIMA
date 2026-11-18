@@ -10,6 +10,7 @@
 #include "move.h"
 #include "esp_log.h"
 #include "path_follow.h"
+#include "sensor.h"
 
 #define TAGM "main"
 
@@ -17,7 +18,7 @@ void app_main(void)
 {
     map_init();
 
-    //print_path(NULL, 0);
+    print_path(NULL, 0);
 
     uint8_t ri, ci, re, ce;
     int16_t len = 0;
@@ -26,14 +27,26 @@ void app_main(void)
     // set_init_num(ci, ri);
     // set_end_num(ce, re);
 
-    /*printf("\n\n\n");
+    printf("\n\n\n");
     for (int16_t i = MAP_SIZE - 1; i >= 0; --i)
     {
         printf("%d ", pinf[i]);   
         if (!(i % ROW_SIZE))
             printf("\n");
     }
-    */
+    set_element(1350, ROBOT);
+    printf("\n\n\n");
+    print_path(NULL, 0);
+    inf_reset();
+    apply_inflation(CONFIG_INFLATION_DEPTH);
+    printf("\n\n\n");
+    for (int16_t i = MAP_SIZE - 1; i >= 0; --i)
+    {
+        printf("%d ", pinf[i]);   
+        if (!(i % ROW_SIZE))
+            printf("\n");
+    }
+
 
     if (create_driver() != ESP_OK) {
         printf("Driver creation failed!\n");
@@ -85,12 +98,14 @@ void app_main(void)
                     //tmc2208_move_steps(driver_L_handle, &motor_cfg, 4400, true, true);
                     //tmc2208_move_steps(driver_L_handle, &motor_cfg, -4400, true, true);
                     //tmc2208_move_sync(&motor_cfg, 4400, -4400, true, true);
+                    /*
                     ESP_ERROR_CHECK(pcnt_unit_start(pcnt_unit));
                     translate_mm(100*M_PI, 100*M_PI, false, false);
                     ESP_ERROR_CHECK(pcnt_unit_stop(pcnt_unit));
                     ESP_ERROR_CHECK(pcnt_unit_get_count(pcnt_unit, (int *) &pcnt_count));
                     ESP_LOGI(TAGM, "pcnt count: %d", pcnt_count);
                     ESP_ERROR_CHECK(pcnt_unit_clear_count(pcnt_unit));
+                    */
                     //rotate_deg(-90, false, false);
                     //ESP_LOGI(TAG, "MSCNT: %ld", stepper_driver_read_register_mscntd(driver_L_handle));
                     //tmc2208_uniform_sync_move(&motor_cfg, 4400, 4400);
