@@ -11,22 +11,32 @@
 #include "esp_log.h"
 #include "path_follow.h"
 #include "sensor.h"
+#include "timing.h"
+#include "cinc_util.h"
 
 #define TAGM "main"
 
 void app_main(void)
 {
     map_init();
+    apply_inflation(CONFIG_INFLATION_DEPTH);
+    // set_init_num(ci, ri);
+    // set_end_num(ce, re);
+    // create_driver();
+    // setup_driver(driver_L_handle);
+    // setup_driver(driver_R_handle);
+    // create_sync_manager();
+    // set_up_pcnt();
+    // setup_timers();
+    // setup_cinc();
 
     print_path(NULL, 0);
 
     uint8_t ri, ci, re, ce;
     int16_t len = 0;
 
-    apply_inflation(CONFIG_INFLATION_DEPTH);
-    // set_init_num(ci, ri);
-    // set_end_num(ce, re);
-
+    
+    /*
     printf("\n\n\n");
     for (int16_t i = MAP_SIZE - 1; i >= 0; --i)
     {
@@ -45,8 +55,7 @@ void app_main(void)
         printf("%d ", pinf[i]);   
         if (!(i % ROW_SIZE))
             printf("\n");
-    }
-
+    }*/
 
     if (create_driver() != ESP_OK) {
         printf("Driver creation failed!\n");

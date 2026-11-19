@@ -8,9 +8,6 @@
 
 #define TASK_STACK_DEPTH 2048
 
-#define SENSOR_R_GPIO GPIO_NUM_23
-#define SENSOR_L_GPIO GPIO_NUM_24
-
 volatile SemaphoreHandle_t sensors_fired_sema = NULL;
 
 void IRAM_ATTR sensor_intr_callback(void) {
@@ -52,7 +49,7 @@ void sensors_task(void *pvParams) {
 esp_err_t setup_sensors(void) {
 
   gpio_config_t sensor_cfg = {
-    .pin_bit_mask = ((uint64_t) 1 << SENSOR_R_GPIO) | ((uint64_t) 1 << SENSOR_L_GPIO),
+    .pin_bit_mask = (uint64_t) ((uint64_t) 1 << SENSOR_R_GPIO) | ((uint64_t) 1 << SENSOR_L_GPIO),
     .mode = GPIO_MODE_INPUT,
     .pull_down_en = GPIO_PULLDOWN_DISABLE,
     .pull_up_en = GPIO_PULLUP_DISABLE,
@@ -78,7 +75,7 @@ esp_err_t create_sensors_task(void) {
                               sensors_task,
                               "sensors_task",
                               TASK_STACK_DEPTH,
-                              NULL,  // Ovo mozda bude problem, nadam se da prolazi
+                              NULL,
                               3,
                               &sensors_task_handle
                               );

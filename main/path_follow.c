@@ -128,6 +128,7 @@ void follow_path_task(void *pvParams) {
 
     free(path);
     path = NULL;
+    follow_path_handle = NULL;
     vTaskDelete(NULL);
   }
 
