@@ -8,6 +8,7 @@
 
 #define TASK_STACK_DEPTH 2048
 
+TaskHandle_t sensors_task_handle;
 volatile SemaphoreHandle_t sensors_fired_sema = NULL;
 
 void IRAM_ATTR sensor_intr_callback(void) {
@@ -67,7 +68,6 @@ esp_err_t setup_sensors(void) {
 }
 
 esp_err_t create_sensors_task(void) {
-
   sensors_fired_sema = xSemaphoreCreateBinary();
 
   BaseType_t creation_result;

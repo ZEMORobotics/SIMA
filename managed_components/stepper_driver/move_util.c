@@ -17,7 +17,7 @@ tmc2208_motor_config_t motor_cfg = {
         .start_freq_hz = 100,
         .end_freq_hz = 100,
         .accel_samples = RAMP_MAX_SAMPLES,
-        .uniform_speed_hz = 2000,
+        .uniform_speed_hz = 6000,
         .decel_samples = RAMP_MAX_SAMPLES,
 };
 

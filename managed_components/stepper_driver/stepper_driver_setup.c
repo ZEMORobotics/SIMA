@@ -2,7 +2,7 @@
 
 #define TAG "stepper_driver_setup"
 #define MICROSTEPS MICROSTEPS_16
-#define I_RUN 300 // mA
+#define I_RUN 400 // mA
 #define I_HOLD 50 // percent of I_RUN
 #define T_OFF 4 // ms
 #define I_HOLD_DELAY 6 // ms

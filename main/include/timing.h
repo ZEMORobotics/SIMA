@@ -4,7 +4,7 @@
 #include "esp_err.h"
 #include "esp_timer.h"
 
-#define IDLE_TIME_us 85000000
+#define IDLE_TIME_us 5000000
 #define ACTIVE_TIME_us 14500000
 
 extern esp_timer_handle_t idle_timer_handle;
