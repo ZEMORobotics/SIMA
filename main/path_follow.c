@@ -4,12 +4,16 @@
 #include "move.h"
 #include "stepper_driver_setup.h"
 
+#include "map.h"
+
 #define TAG "path_follow"
 
 #define TASK_STACK_DEPTH 2048
 
 #define DIRECT_LENGTH_MM 50.0
 #define DIAG_LENTH_MM 70.711
+
+static int16_t path_len = 0;
 
 typedef enum direction {
   NORTH =  40,
@@ -23,7 +27,7 @@ typedef enum direction {
 } direction_t;
 
 volatile move_t current_move = {
-  .move_angle = NORTH,
+  .move_angle = 90,
   .move_length = DIRECT_LENGTH_MM
 };
 volatile int16_t current_node = -1;
@@ -114,11 +118,10 @@ esp_err_t set_up_pcnt(void) {
 
 void follow_path_task(void *pvParams) {
 
-  int16_t path_len = *((int16_t *) pvParams);
-
   for (; ; ) {
-
+    
     for (--path_len; path_len > 0; --path_len) {
+      ESP_LOGI(TAG, "current node = %d", path[path_len]);
       current_node = path[path_len - 1];
       pcnt_unit_start(pcnt_unit);
       move_decode(path[path_len], path[path_len - 1]);
@@ -126,28 +129,32 @@ void follow_path_task(void *pvParams) {
       pcnt_unit_clear_count(pcnt_unit);
     }
 
-    free(path);
-    path = NULL;
-    follow_path_handle = NULL;
-    vTaskDelete(NULL);
+    if (!path_len) {
+      free(path);
+      path = NULL;
+      follow_path_handle = NULL;
+      vTaskDelete(follow_path_handle);
+    }
   }
-
 }
 
 // Prvi put se pravi u tajmeru, a po potrebi unutar taska koji ce
 // biti aktiviran semaforom koji daje senzorski ISR
 esp_err_t create_follow_path_task(void) {
 
-  int16_t *path_len = NULL;
-  if (path_find() > 0) // U task-u za senzore se postavlja novi init_node = current_node;
-    path = reconstruct_path(path_len);
+  if (path_find() >= 0) // U task-u za senzore se postavlja novi init_node = current_node;
+    path = reconstruct_path(&path_len);
+
+  print_path(path, &path_len);
+    for (int16_t i = path_len-1; i >= 0; --i)
+      printf("%d\n", path[i]);
 
   BaseType_t creation_result;
   creation_result = xTaskCreate(
                               follow_path_task,
                               "follow_path_task",
                               TASK_STACK_DEPTH,
-                              (void *) path_len,  // Ovo mozda bude problem, nadam se da prolazi
+                              NULL,  // Ovo mozda bude problem, nadam se da prolazi
                               2,
                               &follow_path_handle
                               );

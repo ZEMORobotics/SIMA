@@ -26,10 +26,12 @@ static void cinc_task(void *pvParam) {
 
   for (;;) {
     if (xSemaphoreTake(cinc_sema, portMAX_DELAY)) {
-      ESP_LOGI(TAG, "cinc inter");
       esp_timer_start_once(idle_timer_handle, IDLE_TIME_us);
       gpio_intr_disable(CINC_GPIO);
-      vTaskDelete(NULL);
+      gpio_isr_handler_remove(CINC_GPIO);
+      gpio_uninstall_isr_service();
+      cinc_task_handle = NULL;
+      vTaskDelete(cinc_task_handle);
     }
   }
 }

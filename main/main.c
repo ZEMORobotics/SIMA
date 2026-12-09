@@ -16,24 +16,32 @@
 
 #define TAGM "main"
 
-void app_main(void)
-{
+void app_main(void) {
+    uint8_t ri, ci, re, ce;
+    int16_t len = 0;
+
     map_init();
     apply_inflation(CONFIG_INFLATION_DEPTH);
-    // set_init_num(ci, ri);
-    // set_end_num(ce, re);
-    //create_driver();
-    //setup_driver(driver_L_handle);
-    //setup_driver(driver_R_handle);
-    //create_sync_manager();
+
+    srand(time(0));
+    do {
+        ri = rand() % NUMBER_OF_ROWS;
+        ci = rand() % ROW_SIZE;
+        re = rand() % NUMBER_OF_ROWS;
+        ce = rand() % ROW_SIZE;
+    } while (is_obstacle(XY_TO_NODE(ci, ri)) || is_obstacle(XY_TO_NODE(ce, re)));
+
+    set_init_num(ci, ri);
+    set_end_num(ce, re);
+    create_driver();
+    setup_driver(driver_L_handle);
+    setup_driver(driver_R_handle);
+    create_sync_manager();
     set_up_pcnt();
     setup_timers();
     setup_cinc();
 
     print_path(NULL, 0);
-
-    uint8_t ri, ci, re, ce;
-    int16_t len = 0;
 
     
     /*
@@ -79,16 +87,15 @@ void app_main(void)
 
     int16_t pcnt_count = 0;
 
-    srand(time(0));
     while (1)
     {
-        ri = rand() % NUMBER_OF_ROWS;
-        ci = rand() % ROW_SIZE;
-        re = rand() % NUMBER_OF_ROWS;
-        ce = rand() % ROW_SIZE;
+        //ri = rand() % NUMBER_OF_ROWS;
+        //ci = rand() % ROW_SIZE;
+        //re = rand() % NUMBER_OF_ROWS;
+        //ce = rand() % ROW_SIZE;
         //vTaskDelay(250 / portTICK_PERIOD_MS);
-        set_init_num(ci, ri);
-        set_end_num(ce, re);
+        //set_init_num(ci, ri);
+        //set_end_num(ce, re);
         vTaskDelay(1);
         //if (path_find() >= 0)
         //{

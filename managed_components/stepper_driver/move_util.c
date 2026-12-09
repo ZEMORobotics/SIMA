@@ -212,7 +212,7 @@ esp_err_t tmc2208_uniform_sync_move(tmc2208_motor_config_t *motor_config, int32_
   rmt_symbol_word_t *items_L = (rmt_symbol_word_t*) malloc(steps_L * sizeof(rmt_symbol_word_t));
   rmt_symbol_word_t *items_R = (rmt_symbol_word_t*) malloc(steps_R * sizeof(rmt_symbol_word_t));
 
-  if (!(items_L && items_R)) {
+  if (!(items_L && items_R) && (steps_L && steps_R)) {
       ESP_LOGE(TAG, "Failed to allocate memory for RMT items");
       return ESP_ERR_NO_MEM;
   }
@@ -317,11 +317,11 @@ esp_err_t tmc2208_move_sync(tmc2208_motor_config_t *motor_config, int32_t steps_
   if (ramp_samples > RAMP_MAX_SAMPLES) ramp_samples = RAMP_MAX_SAMPLES;
 
   if (accel) {
-    motor_cfg.accel_samples = ramp_samples;
+    motor_config->accel_samples = ramp_samples;
     steps_L = steps_R -= ramp_samples;
   }
   if (decel) {
-    motor_cfg.decel_samples = ramp_samples;
+    motor_config->decel_samples = ramp_samples;
     steps_L = steps_R -= ramp_samples; 
   }
 

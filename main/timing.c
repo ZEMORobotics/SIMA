@@ -14,6 +14,7 @@ esp_timer_handle_t active_timer_handle = NULL;
 // Ako ovo ne prodje, pravi callback task-ove
 
 void IRAM_ATTR idle_timer_callback(void *args) {
+  ESP_LOGI(TAG, "idle");
   esp_timer_stop(idle_timer_handle);
   esp_timer_start_once(active_timer_handle, ACTIVE_TIME_us);
   create_follow_path_task();
@@ -22,6 +23,7 @@ void IRAM_ATTR idle_timer_callback(void *args) {
 }
 
 void IRAM_ATTR active_timer_callback(void *args) {
+  ESP_LOGI(TAG, "active");
   esp_timer_stop(active_timer_handle);
   stop_motors();
   gpio_intr_disable(SENSOR_R_GPIO);

@@ -12,7 +12,6 @@ TaskHandle_t sensors_task_handle;
 volatile SemaphoreHandle_t sensors_fired_sema = NULL;
 
 void IRAM_ATTR sensor_intr_callback(void) {
-
   BaseType_t sensors_task_woken = pdFAIL;
 
   xSemaphoreGiveFromISR(sensors_fired_sema, &sensors_task_woken);
@@ -22,33 +21,32 @@ void IRAM_ATTR sensor_intr_callback(void) {
 }
 
 void sensors_task(void *pvParams) {
-
   int steps_traveled = 0;
 
   for (; ; ) {
 
-    xSemaphoreTake(sensors_fired_sema, portMAX_DELAY);
-    stop_motors();
-    pcnt_unit_stop(pcnt_unit);
-    vTaskDelete(follow_path_handle);
+    if (xSemaphoreTake(sensors_fired_sema, portMAX_DELAY)) {
+      stop_motors();
+      pcnt_unit_stop(pcnt_unit);
+      vTaskDelete(follow_path_handle);
 
-    pcnt_unit_get_count(pcnt_unit, &steps_traveled);
-    pcnt_unit_clear_count(pcnt_unit);
-    tmc2208_move_sync(&motor_cfg, -steps_traveled, -steps_traveled, false, false);
+      pcnt_unit_get_count(pcnt_unit, &steps_traveled);
+      pcnt_unit_clear_count(pcnt_unit);
+      tmc2208_move_sync(&motor_cfg, -steps_traveled, -steps_traveled, false, false);
 
-    inf_reset();
-    set_element(current_node, ROBOT);
-    apply_inflation(CONFIG_INFLATION_DEPTH);
+      inf_reset();
+      set_element(current_node, ROBOT);
+      apply_inflation(CONFIG_INFLATION_DEPTH);
 
-    init_node = pmap[current_node].prev;
-    create_follow_path_task();
-    portYIELD();
+      init_node = pmap[current_node].prev;
+      create_follow_path_task();
+      portYIELD();
+    }
   }
 
 }
 
 esp_err_t setup_sensors(void) {
-
   gpio_config_t sensor_cfg = {
     .pin_bit_mask = (uint64_t) ((uint64_t) 1 << SENSOR_R_GPIO) | ((uint64_t) 1 << SENSOR_L_GPIO),
     .mode = GPIO_MODE_INPUT,
@@ -69,6 +67,7 @@ esp_err_t setup_sensors(void) {
 
 esp_err_t create_sensors_task(void) {
   sensors_fired_sema = xSemaphoreCreateBinary();
+  setup_sensors();
 
   BaseType_t creation_result;
   creation_result = xTaskCreate(
