@@ -14,10 +14,10 @@ static const char *TAG = "MOVE_UTIL";
 
 tmc2208_motor_config_t motor_cfg = {
         .resolution_hz = 500000,
-        .start_freq_hz = 100,
-        .end_freq_hz = 100,
+        .start_freq_hz = 175,
+        .end_freq_hz = 175,
         .accel_samples = RAMP_MAX_SAMPLES,
-        .uniform_speed_hz = 6000,
+        .uniform_speed_hz = 2500,
         .decel_samples = RAMP_MAX_SAMPLES,
 };
 
@@ -220,15 +220,15 @@ esp_err_t tmc2208_uniform_sync_move(tmc2208_motor_config_t *motor_config, int32_
   uint16_t signal_duration = motor_config->resolution_hz / motor_config->uniform_speed_hz / 2;
 
   for (uint32_t i = 0; i < steps_L; i++) {
-      items_L[i].level0 = 1;
+      items_L[i].level0 = 0;
       items_L[i].duration0 = signal_duration;
-      items_L[i].level1 = 0;
+      items_L[i].level1 = 1;
       items_L[i].duration1 = signal_duration;
   }
   for (uint32_t i = 0; i < steps_R; i++) {
-      items_R[i].level0 = 1;
+      items_R[i].level0 = 0;
       items_R[i].duration0 = signal_duration;
-      items_R[i].level1 = 0;
+      items_R[i].level1 = 1;
       items_R[i].duration1 = signal_duration;
   }
     
@@ -302,7 +302,7 @@ esp_err_t tmc2208_move_sync(tmc2208_motor_config_t *motor_config, int32_t steps_
   }
   else {
     stepper_driver_direction(driver_L_handle, TMC2208_DIR_CCW);
-    steps_L = steps_L * -1;
+    steps_L *= (-1);
   }
 
   if (steps_R > 0) {
@@ -310,19 +310,21 @@ esp_err_t tmc2208_move_sync(tmc2208_motor_config_t *motor_config, int32_t steps_
   }
   else {
     stepper_driver_direction(driver_R_handle, TMC2208_DIR_CCW);
-    steps_R = steps_R * -1;
+    steps_R *= (-1);
   }
 
-  uint16_t ramp_samples = (uint16_t) roundf(RAMP_PERCENT * steps_L);
-  if (ramp_samples > RAMP_MAX_SAMPLES) ramp_samples = RAMP_MAX_SAMPLES;
+  uint32_t ramp_samples = (uint32_t) roundf(RAMP_PERCENT * steps_L);
+  //if (ramp_samples > RAMP_MAX_SAMPLES) ramp_samples = RAMP_MAX_SAMPLES;
 
   if (accel) {
     motor_config->accel_samples = ramp_samples;
-    steps_L = steps_R -= ramp_samples;
+    steps_L -= ramp_samples;
+    steps_R -= ramp_samples;
   }
   if (decel) {
     motor_config->decel_samples = ramp_samples;
-    steps_L = steps_R -= ramp_samples; 
+    steps_L -= ramp_samples;
+    steps_R -= ramp_samples; 
   }
 
   if (accel) {

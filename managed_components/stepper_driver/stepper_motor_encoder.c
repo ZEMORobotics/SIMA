@@ -89,9 +89,12 @@ esp_err_t rmt_new_stepper_motor_curve_encoder(
     curve_step = (config->end_freq_hz - config->start_freq_hz) /
                  (config->sample_points - 1);
     for (uint32_t i = 0; i < config->sample_points; i++) {
+      smooth_freq = config->start_freq_hz + curve_step * i;
+      /*
       smooth_freq =
           convert_to_smooth_freq(config->start_freq_hz, config->end_freq_hz,
                                  config->start_freq_hz + curve_step * i);
+                      */
       symbol_duration = config->resolution / smooth_freq / 2;
       step_encoder->curve_table[i].level0 = 0;
       step_encoder->curve_table[i].duration0 = symbol_duration;
@@ -102,9 +105,12 @@ esp_err_t rmt_new_stepper_motor_curve_encoder(
     curve_step = (config->start_freq_hz - config->end_freq_hz) /
                  (config->sample_points - 1);
     for (uint32_t i = 0; i < config->sample_points; i++) {
+      smooth_freq = config->end_freq_hz + curve_step * i;
+      /*
       smooth_freq =
           convert_to_smooth_freq(config->end_freq_hz, config->start_freq_hz,
                                  config->end_freq_hz + curve_step * i);
+                                 */
       symbol_duration = config->resolution / smooth_freq / 2;
       step_encoder->curve_table[config->sample_points - i - 1].level0 = 0;
       step_encoder->curve_table[config->sample_points - i - 1].duration0 =

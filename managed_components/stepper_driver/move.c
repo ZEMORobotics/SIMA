@@ -16,18 +16,14 @@ esp_err_t translate_mm(int16_t motor_l_mm, int16_t motor_r_mm, bool accel, bool 
   return ESP_OK;
 }
 
-esp_err_t rotate_deg(int16_t deg, bool accel, bool decel) {
+esp_err_t rotate_deg(double deg, bool accel, bool decel) {
 
   int32_t rot_steps;
 
-  deg = (int16_t) roundf(M_PI * ((double) deg / 180.0));
+  deg = M_PI * (deg / 180.0);
+  rot_steps = MM_TO_STEPS(((WHEEL_DIST / 2.0) * deg));
 
-  rot_steps = MM_TO_STEPS(((WHEEL_DIST / 2.0) * abs(deg)));
-
-  if (deg > 0)
-    ESP_ERROR_CHECK(tmc2208_move_sync(&motor_cfg, -rot_steps, rot_steps, accel, decel));
-  else
-    ESP_ERROR_CHECK(tmc2208_move_sync(&motor_cfg, rot_steps, -rot_steps, accel, decel));
+  ESP_ERROR_CHECK(tmc2208_move_sync(&motor_cfg, -rot_steps, rot_steps, accel, decel));
 
   return ESP_OK;
 }
