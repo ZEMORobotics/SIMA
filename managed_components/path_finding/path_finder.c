@@ -136,7 +136,6 @@ void revert_state(void) {
 int16_t path_find(void)
 {
   PriorityQueue open;
-  int16_t *closed = NULL;
   int16_t cl_size = 0;
   int16_t *neighbors = NULL;
   int8_t nb_size = 0;
@@ -146,14 +145,10 @@ int16_t path_find(void)
   set_init_node();
   set_end_node();
 
-  pq_init(&open);
-  closed = (int16_t *) malloc(sizeof(int16_t));
-
-  if (closed == NULL)
-    ESP_LOGE(TAG_PF, "path_find: allocation fail");
-  
   if (is_obstacle(init_node) || is_obstacle(end_node))
     return INVALID_NODE;
+
+  pq_init(&open);
 
   pmap[init_node].state = OPEN;  
   enqueue(&open, init_node);
@@ -161,14 +156,11 @@ int16_t path_find(void)
   while (!empty(&open)) {
     
     int16_t current = dequeue(&open);
+    if (pmap[current].state == CLOSED)
+      continue;
     pmap[current].state = CLOSED;
     if (current == init_node)
       pmap[current].g_cost = 0;
-
-    closed[cl_size++] = current;
-    closed = (int16_t *) realloc(closed, (cl_size + 1) * sizeof(int16_t));
-    if (closed == NULL)
-      ESP_LOGE(TAG_PF, "path_find: reallocation fail");
 
     if (current == end_node) {
       if (current == init_node)
@@ -189,9 +181,9 @@ int16_t path_find(void)
       if (cost < pmap[neighbors[nb_size]].g_cost || pmap[neighbors[nb_size]].state != OPEN) {
         pmap[neighbors[nb_size]].g_cost = cost;
 #ifndef CONFIG_ADD_INFLATION
-        pmap[neighbors[nb_size]].f_cost = cost + (int16_t) round(1.05 * heuristic(neighbors[nb_size]));
+        pmap[neighbors[nb_size]].f_cost = cost + (uint16_t) round(1.05 * heuristic(neighbors[nb_size]));
 #else
-        pmap[neighbors[nb_size]].f_cost = cost + (int16_t) round(1.05 * heuristic(neighbors[nb_size])) + pinf[neighbors[nb_size]];
+        pmap[neighbors[nb_size]].f_cost = cost + (uint16_t) round(1.05 * heuristic(neighbors[nb_size])) + pinf[neighbors[nb_size]];
 #endif
         pmap[neighbors[nb_size]].state = OPEN;
         enqueue(&open, neighbors[nb_size]);
@@ -204,8 +196,6 @@ int16_t path_find(void)
   }
   
   delete(&open);
-  free(closed);
-  closed = NULL;
   
   if (pmap[end_node].prev != NAB) 
     return pmap[end_node].prev;

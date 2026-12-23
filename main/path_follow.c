@@ -64,18 +64,19 @@ static esp_err_t move_decode(int16_t current_node, int16_t next_node) {
   direction_t next_dir = next_node - current_node;
   int16_t next_angle = get_direction_angle(next_dir) - current_move.move_angle;
 
+  if (next_angle > 180)
+    next_angle -= 360;
+  else if (next_angle < -180)
+    next_angle += 360;
+
   if (abs(next_dir) == NWEST || abs(next_dir) == NEAST)
     current_move.move_length = DIAG_LENTH_MM;
   else
-    current_move.move_angle = DIRECT_LENGTH_MM;
+    current_move.move_length = DIRECT_LENGTH_MM;
   current_move.move_angle = get_direction_angle(next_dir);
 
-  if (next_angle != 0) {
-    if (current_node == init_node)
-      rotate_deg(next_angle, true, false);
-    else
-      rotate_deg(next_angle, false, false);
-  }
+  if (next_angle != 0) 
+    rotate_deg(next_angle, true, true);
   
   if (next_node == end_node)
     translate_mm(current_move.move_length, current_move.move_length, false, true);
