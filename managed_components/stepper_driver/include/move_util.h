@@ -11,8 +11,8 @@
 
 #define MICRO_PER_STEP 16
 #define STEPS_PER_REV 200
-#define WHEEL_DMR 52.6 // Obavezno stavi sa tackom, MM
-#define WHEEL_CIR 52.6 * M_PI // Obavezno stavi sa tackom
+#define WHEEL_DMR 51.4 // Obavezno stavi sa tackom, MM
+#define WHEEL_CIR 51.4 * M_PI // Obavezno stavi sa tackom
 #define WHEEL_DIST 122.0
 
 typedef enum {TMC2208_DIR_CW = 0, TMC2208_DIR_CCW} tmc2208_dir_t;

@@ -23,9 +23,9 @@ void app_main(void) {
     int16_t len = 0;
 
     map_init();
-    apply_inflation(CONFIG_INFLATION_DEPTH);
+    apply_inflation(3);
     
-    ci = 2, ri = 1;
+    ci = 2, ri = 0;
     ce = 16, re = 37;
 
     set_init_num(ci, ri);
@@ -40,10 +40,9 @@ void app_main(void) {
     setup_cinc();
 #endif
 
-    print_path(NULL, 0);
     //vTaskDelay(pdMS_TO_TICKS(5000));
 
-    //translate_mm(50, 50, true, true);
+    //translate_mm(300, 300, false, false);
     //rotate_deg(45, true, true);
     //rotate_deg(-180, true, false);
     //rotate_deg(90, false, false);

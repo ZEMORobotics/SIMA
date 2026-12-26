@@ -14,10 +14,10 @@ static const char *TAG = "MOVE_UTIL";
 
 tmc2208_motor_config_t motor_cfg = {
         .resolution_hz = 500000,
-        .start_freq_hz = 175,
-        .end_freq_hz = 175,
+        .start_freq_hz = 160,
+        .end_freq_hz = 160,
         .accel_samples = RAMP_MAX_SAMPLES,
-        .uniform_speed_hz = 3000,
+        .uniform_speed_hz = 3200,
         .decel_samples = RAMP_MAX_SAMPLES,
 };
 

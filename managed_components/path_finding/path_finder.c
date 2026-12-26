@@ -62,11 +62,11 @@ int16_t *get_neighbors(int16_t node_number, int8_t *len) {
   uint8_t node_row = node_number / ROW_SIZE;
   uint8_t node_col = node_number % ROW_SIZE;
 
-  int8_t dy[3] = {-1, 0, 1}, dx[3] = {-1, 0, 1};
+  int8_t dy[3] = {1, 0, -1}, dx[3] = {0, -1, 1};
   uint8_t k = 0;
   for (uint8_t j = 0; j < 3; ++j) {
     for (uint8_t i = 0; i < 3; ++i) {
-      if (j == 1 && i == 1)
+      if (j == 1 && i == 0)
         continue;
       else {
         if ((node_row + dy[j] < 0) || (node_row + dy[j] >= NUMBER_OF_ROWS) ||
@@ -136,7 +136,6 @@ void revert_state(void) {
 int16_t path_find(void)
 {
   PriorityQueue open;
-  int16_t cl_size = 0;
   int16_t *neighbors = NULL;
   int8_t nb_size = 0;
 
@@ -151,7 +150,7 @@ int16_t path_find(void)
   pq_init(&open);
 
   pmap[init_node].state = OPEN;  
-  enqueue(&open, init_node);
+  enqueue(&open, init_node, pmap[init_node].f_cost, 0);
 
   while (!empty(&open)) {
     
@@ -170,24 +169,25 @@ int16_t path_find(void)
   
     neighbors = get_neighbors(current, &nb_size);
 
-    for (--nb_size; nb_size >= 0; --nb_size) {
+    for (uint8_t i = 0; i < nb_size; i++) {
 
-      if (pmap[neighbors[nb_size]].state == CLOSED || is_obstacle(neighbors[nb_size])) {
+      if (pmap[neighbors[i]].state == CLOSED || is_obstacle(neighbors[i])) {
         continue;
       }
     
-      uint16_t cost = calculate_g_value(neighbors[nb_size], current);
+      uint16_t cost = calculate_g_value(neighbors[i], current);
+      uint16_t h_cost = heuristic(neighbors[i]);
     
-      if (cost < pmap[neighbors[nb_size]].g_cost || pmap[neighbors[nb_size]].state != OPEN) {
-        pmap[neighbors[nb_size]].g_cost = cost;
+      if (cost < pmap[neighbors[i]].g_cost || pmap[neighbors[i]].state != OPEN) {
+        pmap[neighbors[i]].g_cost = cost;
 #ifndef CONFIG_ADD_INFLATION
-        pmap[neighbors[nb_size]].f_cost = cost + (uint16_t) round(1.05 * heuristic(neighbors[nb_size]));
+        pmap[neighbors[i]].f_cost = cost + (uint16_t) round(1.01 * h_cost);
 #else
-        pmap[neighbors[nb_size]].f_cost = cost + (uint16_t) round(1.05 * heuristic(neighbors[nb_size])) + pinf[neighbors[nb_size]];
+        pmap[neighbors[i]].f_cost = cost + h_cost + pinf[neighbors[i]];
 #endif
-        pmap[neighbors[nb_size]].state = OPEN;
-        enqueue(&open, neighbors[nb_size]);
-        pmap[neighbors[nb_size]].prev = current;
+        pmap[neighbors[i]].state = OPEN;
+        enqueue(&open, neighbors[i], pmap[neighbors[i]].f_cost, cost);
+        pmap[neighbors[i]].prev = current;
       }
     }
 

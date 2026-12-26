@@ -2,7 +2,7 @@
 #include "stepper_driver_setup.h"
 #include "math.h"
 
-#define MM_TO_STEPS(x) ((int32_t) roundf(x / (WHEEL_CIR / STEPS_PER_REV)) * MICRO_PER_STEP) 
+#define MM_TO_STEPS(x) ((int32_t) roundf(x / ((WHEEL_CIR) / STEPS_PER_REV)) * MICRO_PER_STEP) 
 
 esp_err_t translate_mm(int16_t motor_l_mm, int16_t motor_r_mm, bool accel, bool decel) {
 

@@ -46,6 +46,10 @@ void map_init(void) {
     for (int8_t i = j * 34; i < 6 + (j * 34); i++) {
       map[i].element = STABLE;
       map[ROW_SIZE + i].element = STABLE;
+      map[2 * ROW_SIZE + i].element = STABLE;
+      map[3 * ROW_SIZE + i].element = STABLE;
+      map[(NUMBER_OF_ROWS - 4) * ROW_SIZE + i].element = STABLE;
+      map[(NUMBER_OF_ROWS - 3) * ROW_SIZE + i].element = STABLE;
       map[(NUMBER_OF_ROWS - 2) * ROW_SIZE + i].element = STABLE;
       map[(NUMBER_OF_ROWS - 1) * ROW_SIZE + i].element = STABLE;
     }
