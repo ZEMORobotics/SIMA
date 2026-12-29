@@ -32,6 +32,11 @@ void sensors_task(void *pvParams) {
 
       pcnt_unit_get_count(pcnt_unit, &steps_traveled);
       pcnt_unit_clear_count(pcnt_unit);
+
+      if (abs(current_move.dir) == NWEST || abs(current_move.dir) == NEAST)
+        current_node = current_move.start_node + (roundf(steps_traveled / MM_TO_STEPS(DIAG_LENTH_MM)) * current_move.dir);
+      else
+        current_node = current_move.start_node + (roundf(steps_traveled / MM_TO_STEPS(DIRECT_LENGTH_MM)) * current_move.dir);
       tmc2208_move_sync(&motor_cfg, -steps_traveled, -steps_traveled, false, false);
 
       inf_reset();
